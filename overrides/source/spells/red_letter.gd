@@ -58,7 +58,7 @@ func get_upgrading_spell() -> Spell:
 			convertible_spells.append(spell)
 
 	if convertible_spells.size() > 1:
-		main.spell_banner.slide_in(self)
+		main.spell_banner.show_standard_banner(self)
 
 		player.set_active_spell(self)
 		var convert_spell: Spell = await player.get_selection(player.Selection.SPELL, func(spell: Spell): return spell in convertible_spells)
@@ -94,7 +94,4 @@ func track_found() -> void :
 		track_red_letter_upgrades_found()
 
 func get_description() -> String:
-	if Game.is_in_run() and Game.player.id in CharacterLoader.added_characters:
-		return get_string_group().get_string(Game.player.id, get_tooltip_context())
-	else:
-		return super()
+	return get_string_group().get_string(Game.player.id, get_tooltip_context())

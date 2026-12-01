@@ -1,24 +1,15 @@
 extends CharacterIcon
-
 #var character_loader=load("res://mods/framework/character_loader.gd")
 
 func set_character(id: String, trans: bool = false) -> void :
-	if id not in Globals.CHARACTER_ICONS:
-		if id in CharacterLoader.added_character_icons:
-			texture=CharacterLoader.added_character_icons[id]
-			hframes=1
-			vframes=int(texture.get_size().y/32)
-		frame=0
+	var character_data=CharacterRegistry.get_data(id)
+	if character_data is CustomCharacterData:
+		texture=character_data.get_icon_texture()
+		
+		var hv_frames=character_data.get_icon_hv_frames()
+		hframes=hv_frames.x
+		vframes=hv_frames.y
+		
+		frame_coords=character_data.get_icon_frame_coords()
 	else:
-		frame = Globals.CHARACTER_ICONS[id]
-	if trans:
-		if id in CharacterLoader.added_character_icons:
-			if vframes>1:
-				frame=1
-		else:
-			frame += 5
-
-	if not show_locked_character and not Globals.is_character_unlocked(id):
-		modulate = Color.BLACK
-	else:
-		modulate = Color.WHITE
+		super(id,trans)

@@ -5,15 +5,16 @@ extends CharacterSelector
 
 func update_character() -> void :
 	var id = selected_character
+	character_data = CharacterRegistry.get_data(id)
 	var character_difficulty = get_character_difficulty(id)
 	var is_trans = Globals.is_character_trans(id, character_difficulty)
 
-	prep_character_sprite(id, is_trans)
+	prep_character_sprite(is_trans)
 
 	var context = {trans = is_trans}
 	if selected_is_unlocked:
-		%TitleLabel.text = StringManager.get_string("character/%s/select_title" % id, context)
-		%DescriptionLabel.text = StringManager.get_string("character/%s/description" % id, context)
+		%TitleLabel.text = character_data.get_string("select_title", context)
+		%DescriptionLabel.text = character_data.get_string("description", context)
 		%SpellSprite.modulate = Color.WHITE
 		%InfoSprite.modulate = Color.WHITE
 	else:
@@ -22,6 +23,7 @@ func update_character() -> void :
 		%SpellSprite.modulate = Color.BLACK
 		%InfoSprite.modulate = Color.BLACK
 
+	wine_stain.visible = id == CHARACTERS.EX
 	%NameLabel.text = char_string_or_locked("name", context)
 	%SexLabel.text = char_string_or_locked("sex", context)
 	%HeightLabel.text = char_string_or_locked("height", context)
@@ -29,25 +31,25 @@ func update_character() -> void :
 	%OccupationLabel.text = char_string_or_locked("occupation", context)
 
 	var spell_id:String
-	if id in CharacterLoader.character_spells:
-		spell_id=CharacterLoader.character_spells[id]
+	if character_data is CustomCharacterData:
+		spell_id=character_data.get_character_spell_id()
 	else:
 		spell_id = Globals.CHARACTER_SPELLS[id][0]
+	var spell_data: SpellData = SpellRegistry.get_data(spell_id)
 	var spell: = Spell._instantiate_spell(spell_id)
 	if character_difficulty == 10:
 		spell.set_curse(Globals.SPELL_CURSES.CURSED)
 
 	%SpellSprite.link_spell(spell)
-	%SpellName.text = string_or_locked(spell.spell_data.get_string_identifier()+"/name", {curse = "cursed" if character_difficulty == 10 else ""})
+	%SpellName.text = string_or_locked("name", {curse = "cursed" if character_difficulty == 10 else ""}, spell_data)
 	%SpellDescription.text = char_string_or_locked("spell_description")
 
 	%InfoTitle.text = char_string_or_locked("info_title")
 	%InfoLabel.text = char_string_or_locked("info")
 
 
-
 func instantiate_icons() -> void :
-	for id in CHAR_ORDER+CharacterLoader.added_characters:
+	for id in CharacterRegistry.get_ids():
 		var icon: CharacterSelectorIcon = ICON_SCENE.instantiate()
 		icon.set_character(id, Globals.is_character_trans(id, get_character_difficulty(id)))
 		icons.append(icon)
@@ -58,23 +60,8 @@ func instantiate_icons() -> void :
 	icons_instantiated = true
 
 func get_character_difficulty(character: String) -> int:
-	if character in CharacterLoader.added_characters:
-		return CharacterLoader.save_data.selected_character_difficulty.get(character,10)
+	var _character_data=CharacterRegistry.get_data(character)
+	if _character_data is CustomCharacterData:
+		return _character_data.get_selected_difficulty()
 	else:
 		return super(character)
-
-#func _on_start_appearing() -> void :
-	#if not icons_instantiated:
-		#instantiate_icons()
-#
-	#update_character_icons()
-#
-	#selected_character = SaveManager.get_save_data().selected_character
-	#if (selected_character not in CHARACTERS.values() and selected_character not in CharacterLoader.added_characters) or not Globals.is_character_unlocked(selected_character):
-		#selected_character = CHARACTERS.LEXICOGRAPHER
-#
-	#icon_selector.set_initial_selection(CHAR_ORDER.find(selected_character))
-	#select_character(selected_character)
-	#await get_tree().process_frame
-	#if selected_character in CharacterLoader.added_characters:
-		#icon_selector.get_child(1).ensure_control_visible(icon_selector.icons[5+CharacterLoader.added_characters.find(selected_character)])

@@ -40,13 +40,13 @@ func _ready() -> void:
 			add_child(popup)
 	#await tree.process_frame
 	#tree.reload_current_scene.call_deferred()
+#
+#func load_save_data(data: Dictionary):
+	#CharacterLoader.save_data=data.get("character",{})
+	#CharacterLoader.save_data.merge(CharacterLoader.default_save_data)
 
-func load_save_data(data: Dictionary):
-	CharacterLoader.save_data=data.get("character",{})
-	CharacterLoader.save_data.merge(CharacterLoader.default_save_data)
 
-
-func get_save_data() -> Dictionary:
-	return {
-		character=CharacterLoader.save_data
-	}
+#func get_save_data() -> Dictionary:
+	#return {
+		#character=CharacterLoader.save_data
+	#}
