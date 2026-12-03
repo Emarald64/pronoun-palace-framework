@@ -39,3 +39,11 @@ func matches(other_intent, other_context):
 	if typeof(other_intent)!=typeof(intent):
 		return false
 	return super(other_intent,other_context)
+
+
+func update_label():
+	if intent is String:
+		label.text = get_label()
+		label_offset.position = Vector2(0, 0)
+	else:
+		super()
